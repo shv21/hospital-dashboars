@@ -1,0 +1,18 @@
+{
+  "name": "newtech-healthcare-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "New Tech Solutions India Limited - Complete Healthcare Management Platform (MERN)",
+  "scripts": {
+    "dev": "concurrently \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
+    "dev:server": "npm run dev --prefix server",
+    "dev:client": "npm run dev --prefix client",
+    "build": "npm run build --prefix client",
+    "seed": "npm run seed --prefix server",
+    "test": "npm test --prefix server"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
+}
+
