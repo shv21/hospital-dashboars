@@ -6,3 +6,4 @@ export function getAllowedOrigins() {
     .filter(Boolean);
   return [...new Set([...defaults, ...configured])];
 }
+
