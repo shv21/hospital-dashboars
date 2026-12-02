@@ -10,7 +10,7 @@ function resolveBackendPort() {
     const dir = path.dirname(fileURLToPath(import.meta.url));
     const envPath = path.resolve(dir, '../server/.env');
     const content = fs.readFileSync(envPath, 'utf8');
-    const match = content.match(/^PORT\s*=\s*(\d+)/m);
+    const match = content.match(/^\s*PORT\s*=\s*(\d+)/m);
     if (match) return match[1];
   } catch {
     // Fall back to default port
