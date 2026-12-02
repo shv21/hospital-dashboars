@@ -1,3 +1,6 @@
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
@@ -12,10 +15,16 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 export function createApp() {
   const app = express();
 
-  app.use(helmet());
+  app.set('trust proxy', 1);
+
+  app.use(
+    helmet({
+      contentSecurityPolicy: false,
+    })
+  );
   app.use(
     cors({
-      origin: process.env.CLIENT_URL || 'http://localhost:5173',
+      origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',').map((s) => s.trim()) : true,
       credentials: true,
     })
   );
@@ -38,10 +47,21 @@ export function createApp() {
 
   app.use('/api/auth', authLimiter, authRoutes);
   app.use('/api', apiRoutes);
+  app.use('/api/*', notFoundHandler);
 
-  app.use(notFoundHandler);
+  // Serve built React frontend when deployed as a unified service
+  const dir = path.dirname(fileURLToPath(import.meta.url));
+  const clientDistPath = path.resolve(dir, '../client/dist');
+  if (fs.existsSync(path.join(clientDistPath, 'index.html'))) {
+    app.use(express.static(clientDistPath));
+    app.get('*', (_req, res) => {
+      res.sendFile(path.join(clientDistPath, 'index.html'));
+    });
+  } else {
+    app.use(notFoundHandler);
+  }
+
   app.use(errorHandler);
 
   return app;
 }
-

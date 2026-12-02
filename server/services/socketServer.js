@@ -8,7 +8,7 @@ import { ADMIN_ROLES } from '../middleware/auth.js';
 export function initializeSocketServer(httpServer) {
   const io = new Server(httpServer, {
     cors: {
-      origin: process.env.CLIENT_URL || 'http://localhost:5173',
+      origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',').map((s) => s.trim()) : true,
       credentials: true,
     },
   });
