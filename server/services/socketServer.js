@@ -4,11 +4,14 @@ import User from '../models/User.js';
 import Appointment from '../models/Appointment.js';
 import { setSocketIO } from './notificationService.js';
 import { ADMIN_ROLES } from '../middleware/auth.js';
+import { getAllowedOrigins } from '../config/cors.js';
 
 export function initializeSocketServer(httpServer) {
+  const allowedOrigins = getAllowedOrigins();
+
   const io = new Server(httpServer, {
     cors: {
-      origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',').map((s) => s.trim()) : true,
+      origin: allowedOrigins,
       credentials: true,
     },
   });

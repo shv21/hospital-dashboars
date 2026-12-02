@@ -11,12 +11,15 @@ import {
 import { recordAudit } from '../utils/audit.js';
 import { sendEmail } from '../services/notificationService.js';
 
-const COOKIE_OPTIONS = {
-  httpOnly: true,
-  sameSite: 'lax',
-  secure: process.env.NODE_ENV === 'production',
-  maxAge: 7 * 24 * 60 * 60 * 1000,
-};
+function getCookieOptions() {
+  const isProd = process.env.NODE_ENV === 'production';
+  return {
+    httpOnly: true,
+    sameSite: isProd ? 'none' : 'lax',
+    secure: isProd,
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+  };
+}
 
 async function issueTokensAndRespond(user, res, statusCode = 200) {
   const accessToken = signAccessToken(user);
@@ -25,7 +28,7 @@ async function issueTokensAndRespond(user, res, statusCode = 200) {
   user.lastLoginAt = new Date();
   await user.save();
 
-  res.cookie('nt_refresh_token', refreshToken, COOKIE_OPTIONS);
+  res.cookie('nt_refresh_token', refreshToken, getCookieOptions());
   return res.status(statusCode).json({
     accessToken,
     user: user.toSafeJSON(),
@@ -127,7 +130,8 @@ export async function logout(req, res) {
   if (req.user) {
     await User.findByIdAndUpdate(req.user._id, { $unset: { refreshTokenHash: 1 } });
   }
-  res.clearCookie('nt_refresh_token');
+  const { maxAge: _omit, ...clearOpts } = getCookieOptions();
+  res.clearCookie('nt_refresh_token', clearOpts);
   return res.json({ message: 'Logged out successfully' });
 }
 

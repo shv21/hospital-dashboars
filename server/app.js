@@ -11,6 +11,7 @@ import morgan from 'morgan';
 import authRoutes from './routes/authRoutes.js';
 import apiRoutes from './routes/apiRoutes.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
+import { getAllowedOrigins } from './config/cors.js';
 
 export function createApp() {
   const app = express();
@@ -22,9 +23,15 @@ export function createApp() {
       contentSecurityPolicy: false,
     })
   );
+  const allowedOrigins = getAllowedOrigins();
   app.use(
     cors({
-      origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',').map((s) => s.trim()) : true,
+      origin: (origin, cb) => {
+        if (!origin) return cb(null, true);
+        const normalized = origin.replace(/\/+$/, '');
+        if (allowedOrigins.includes(normalized)) return cb(null, true);
+        return cb(null, false);
+      },
       credentials: true,
     })
   );
