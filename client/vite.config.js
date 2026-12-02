@@ -35,4 +35,17 @@ export default defineConfig({
       },
     },
   },
+  preview: {
+    port: 4173,
+    proxy: {
+      '/api': {
+        target: backendTarget,
+        changeOrigin: true,
+      },
+      '/socket.io': {
+        target: backendTarget,
+        ws: true,
+      },
+    },
+  },
 });

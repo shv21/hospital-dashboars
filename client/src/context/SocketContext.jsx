@@ -21,7 +21,13 @@ export function SocketProvider({ children }) {
       return;
     }
 
-    const s = io(import.meta.env.VITE_SOCKET_URL || '/', {
+    const socketUrl =
+      import.meta.env.VITE_SOCKET_URL?.trim() ||
+      (import.meta.env.VITE_API_URL?.trim()
+        ? import.meta.env.VITE_API_URL.trim().replace(/\/api\/?$/, '')
+        : '/');
+
+    const s = io(socketUrl, {
       auth: { token },
       transports: ['websocket', 'polling'],
     });
